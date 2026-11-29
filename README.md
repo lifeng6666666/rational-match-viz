@@ -44,11 +44,11 @@ P(联合) = P(身高) × P(学历) × P(收入) × P(长相) × P(年龄) × P(�
 ## 技术栈与本地运行
 
 - 纯 HTML + CSS + 原生 JavaScript，无构建步骤；图表由本地打包的 ECharts 渲染
-- 直接双击 `rational-match-viz.html` 即可在浏览器打开；或：
+- 直接双击 `index.html` 即可在浏览器打开；或：
 
 ```bash
 python -m http.server 8000
-# 访问 http://localhost:8000/rational-match-viz.html
+# 访问 http://localhost:8000/
 ```
 
 ## 免责声明
