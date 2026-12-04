@@ -156,6 +156,8 @@
   /* ================= 格式化 ================= */
 
   function fmtP(p) { return p >= 1 ? p.toFixed(1) + '%' : p.toFixed(2) + '%'; }
+  // 联合比率乘积：统一保留四位小数
+  function fmtJointP(p) { return p.toFixed(4) + '%'; }
   function fmt1inN(p) {
     if (p >= 50) return '超过一半的同龄人';
     var n = Math.max(1, Math.round(100 / p));
@@ -268,8 +270,8 @@
       return '<tr><td>' + f.name + '</td><td class="num-self">' + fmtP(ps) + (cs ? ' *' : '') +
         '</td><td class="num-ta">' + fmtP(pt) + (ct ? ' *' : '') + '</td></tr>';
     });
-    rows.push('<tr class="total-row"><td>联合比例（相乘）</td><td class="num-self">' + fmtP(pSelf) +
-      '</td><td class="num-ta">' + fmtP(pTa) + '</td></tr>');
+    rows.push('<tr class="total-row"><td>联合比例（相乘）</td><td class="num-self">' + fmtJointP(pSelf) +
+      '</td><td class="num-ta">' + fmtJointP(pTa) + '</td></tr>');
     document.getElementById('detail-tbody').innerHTML = rows.join('');
   }
 
@@ -300,12 +302,12 @@
 
     var pSelf = jointP('self');
     var pTa = jointP('ta');
-    document.getElementById('p-self').textContent = fmtP(pSelf);
-    document.getElementById('p-ta').textContent = fmtP(pTa);
+    document.getElementById('p-self').textContent = fmtJointP(pSelf);
+    document.getElementById('p-ta').textContent = fmtJointP(pTa);
     document.getElementById('n-self').textContent = fmt1inN(pSelf);
     document.getElementById('n-ta').textContent = fmt1inN(pTa);
-    document.getElementById('rank-self').textContent = '前 ' + (pSelf >= 50 ? '50+' : fmtP(pSelf).replace('%', '')) + '%';
-    document.getElementById('rank-ta').textContent = '前 ' + (pTa >= 50 ? '50+' : fmtP(pTa).replace('%', '')) + '%';
+    document.getElementById('rank-self').textContent = '前 ' + (pSelf >= 50 ? '50+' : fmtJointP(pSelf).replace('%', '')) + '%';
+    document.getElementById('rank-ta').textContent = '前 ' + (pTa >= 50 ? '50+' : fmtJointP(pTa).replace('%', '')) + '%';
 
     // 年龄单侧锁定 + 各项明细
     refreshAgeLocks();
@@ -332,12 +334,12 @@
     } else if (r < 0.6) {
       chip.classList.add('high');
       text.textContent = '你要求的 TA 比你自己稀缺约 ' + (1 / r).toFixed(1) +
-        ' 倍（自身 ' + fmtP(pSelf) + ' vs 要求 ' + fmtP(pTa) +
+        ' 倍（自身 ' + fmtJointP(pSelf) + ' vs 要求 ' + fmtJointP(pTa) +
         '），竞争会非常激烈；想保持对等，建议放宽一两项门槛，或提升自身对应条件。';
     } else {
       chip.classList.add('low');
       text.textContent = '你本人比所要求的对象更稀缺约 ' + r.toFixed(1) +
-        ' 倍（自身 ' + fmtP(pSelf) + ' vs 要求 ' + fmtP(pTa) +
+        ' 倍（自身 ' + fmtJointP(pSelf) + ' vs 要求 ' + fmtJointP(pTa) +
         '），你处于主动一方，可以保持要求，甚至小幅上调。';
     }
 
@@ -362,7 +364,7 @@
       var acc = 1;
       var data = FACTORS.map(function (f) {
         acc *= factorP(side, f.id) / 100;
-        return +(acc * 100).toFixed(3);
+        return +(acc * 100).toFixed(4);
       });
       return {
         name: side === 'self' ? '我的联合比例' : '要求 TA 的联合比例',
@@ -376,8 +378,7 @@
           show: true, position: 'top', color: color,
           fontSize: 10, fontFamily: 'JetBrainsMono, monospace',
           formatter: function (p) {
-            var v = p.value;
-            return v >= 1 ? v.toFixed(1) + '%' : v.toFixed(2) + '%';
+            return fmtJointP(p.value);
           }
         },
         areaStyle: { color: color, opacity: 0.06 }
